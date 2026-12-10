@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pycache-check/
+.mplconfig/
+.venv/
+venv/
+
+# Frontend
+edge-health-synth/frontend/node_modules/
+edge-health-synth/frontend/dist/
+edge-health-synth/frontend/.vite/
+edge-health-synth/frontend/coverage/
+edge-health-synth/frontend/.eslintcache
+edge-health-synth/frontend/npm-debug.log*
+edge-health-synth/frontend/yarn-debug.log*
+edge-health-synth/frontend/yarn-error.log*
+edge-health-synth/frontend/pnpm-debug.log*
+
+# Data and generated artifacts
+edge-health-synth/data/raw/*
+edge-health-synth/data/processed/*
+edge-health-synth/data/synthetic/*
+edge-health-synth/results/tables/*
+edge-health-synth/results/figures/*
+edge-health-synth/results/logs/*
+edge-health-synth/results/models/*
+edge-health-synth/results/synthetic/*
+edge-health-synth/results/jobs/*
+edge-health-synth/results/agent_demo/
+edge-health-synth/results/dummy/
+edge-health-synth/results/web/
+edge-health-synth/results/wesad/
+edge-health-synth/results/wesad_tcn/
+edge-health-synth/results/wesad_vae/
+edge-health-synth/results/wesad_vae_smoke*/
+edge-health-synth/results/wesad_repeated/
+edge-health-synth/results/wesad_limited_both/
+edge-health-synth/results/edge_benchmark/
+edge-health-synth/results/edge_benchmark_tcn/
+edge-health-synth/results/wesad_subject_splits/
+edge-health-synth/results/wesad_ablation/
+edge-health-synth/results/real_wearable_demo/
+
+# Keep directory placeholders
+!.gitkeep
+
+# Local environment
+.env
+.DS_Store
+
+# Keep datasets and generated outputs local
+/edge-health-synth/data/
+/edge-health-synth/results/

@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-checks:
+    name: Python checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+
+      - name: Compile source files
+        run: python -m compileall edge-health-synth/src edge-health-synth/app edge-health-synth/backend
+
+      - name: Run backend unit tests
+        working-directory: edge-health-synth
+        run: python -m pytest
+
+      - name: Check CLI imports
+        working-directory: edge-health-synth
+        run: |
+          python -m src.experiments.run_baseline --help
+          python -m src.experiments.run_synthetic_aug --help
+          python -m src.experiments.run_limited_data --help
+          python -m src.experiments.run_resource_eval --help
+          python -m src.experiments.make_dummy_data --help
+          python -m src.experiments.inspect_wesad --help
+
+      - name: Run dummy smoke tests
+        working-directory: edge-health-synth
+        run: |
+          python -m src.experiments.make_dummy_data --output_path data/processed/dummy/dummy_processed.npz
+          python -m src.experiments.run_synthetic_aug --processed_path data/processed/dummy/dummy_processed.npz --ratios 0 0.25 --output_dir results/dummy --cnn_epochs 1 --save_synthetic_examples --num_synthetic_examples 4
+          python -m src.experiments.run_limited_data --processed_path data/processed/dummy/dummy_processed.npz --fractions 0.25 1.0 --output_dir results/dummy --rf_n_jobs 1
+
+      - name: Validate synthetic smoke artifacts
+        working-directory: edge-health-synth
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import numpy as np
+
+          path = Path("results/dummy/synthetic/synthetic_examples.npz")
+          if not path.exists():
+              raise SystemExit(f"Missing synthetic examples: {path}")
+
+          with np.load(path, allow_pickle=False) as data:
+              required = {"x_synthetic", "x_real", "labels"}
+              missing = required.difference(data.files)
+              if missing:
+                  raise SystemExit(f"Missing keys in {path}: {sorted(missing)}")
+              n_synthetic = data["x_synthetic"].shape[0]
+              n_real = data["x_real"].shape[0]
+              n_labels = data["labels"].shape[0]
+              if not (n_synthetic == n_real == n_labels):
+                  raise SystemExit(
+                      "Synthetic example dimensions do not match: "
+                      f"x_synthetic={n_synthetic}, x_real={n_real}, labels={n_labels}"
+                  )
+              if n_synthetic == 0:
+                  raise SystemExit("Synthetic examples file is empty")
+          PY
